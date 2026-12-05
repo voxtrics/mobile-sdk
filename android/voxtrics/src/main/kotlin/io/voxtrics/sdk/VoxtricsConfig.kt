@@ -12,6 +12,6 @@ public data class VoxtricsConfig(
     val logging: Boolean = false,
 ) {
     public companion object {
-        public const val DEFAULT_BASE_URL: String = "https://feedback.voxtrics.io"
+        public const val DEFAULT_BASE_URL: String = "https://voxtrics.io"
     }
 }

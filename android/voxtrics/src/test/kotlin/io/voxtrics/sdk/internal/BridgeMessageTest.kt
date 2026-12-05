@@ -32,8 +32,8 @@ class BridgeMessageTest {
             BridgeMessage.parse("""{"v":1,"type":"error","payload":{"code":"SURVEY_NOT_FOUND","message":"Not found"}}"""),
         )
         assertEquals(
-            BridgeMessage.OpenUrl("https://feedback.voxtrics.io/"),
-            BridgeMessage.parse("""{"v":1,"type":"openUrl","payload":{"url":"https://feedback.voxtrics.io/"}}"""),
+            BridgeMessage.OpenUrl("https://voxtrics.io/"),
+            BridgeMessage.parse("""{"v":1,"type":"openUrl","payload":{"url":"https://voxtrics.io/"}}"""),
         )
     }
 

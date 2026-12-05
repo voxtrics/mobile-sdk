@@ -68,7 +68,7 @@ Button("Feedback") { showSurvey = true }
 - The sheet has no colours of its own: the survey paints its theme's background, light or dark as `theme` says
   (`.system` is the presenting screen's interface style, with the app's override).
 
-What the SDK adds to the app: nothing to declare in Info.plist - it loads `https://feedback.voxtrics.io` over HTTPS.
+What the SDK adds to the app: nothing to declare in Info.plist - it loads `https://voxtrics.io` over HTTPS.
 What it stores: one UUID per install (UserDefaults suite `io.voxtrics.sdk`), the session id the backend uses to spot a
 second answer. What a response records about the app: its bundle id, version and build, the iOS version, the device
 model, the SDK version and the `screen` name - nothing personal. The package ships

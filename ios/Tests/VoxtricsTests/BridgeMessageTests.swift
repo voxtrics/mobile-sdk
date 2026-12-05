@@ -20,8 +20,8 @@ final class BridgeMessageTests: XCTestCase {
             .error(.surveyNotFound, message: "Not found")
         )
         XCTAssertEqual(
-            BridgeMessage.parse(#"{"v":1,"type":"openUrl","payload":{"url":"https://feedback.voxtrics.io/"}}"#),
-            .openURL(URL(string: "https://feedback.voxtrics.io/")!)
+            BridgeMessage.parse(#"{"v":1,"type":"openUrl","payload":{"url":"https://voxtrics.io/"}}"#),
+            .openURL(URL(string: "https://voxtrics.io/")!)
         )
     }
 

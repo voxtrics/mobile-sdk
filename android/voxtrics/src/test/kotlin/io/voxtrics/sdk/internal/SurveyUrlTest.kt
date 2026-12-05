@@ -11,11 +11,11 @@ class SurveyUrlTest {
     @Test
     fun `the page is the base URL's m path with the query the contract names`() {
         val url = SurveyUrl.build(
-            "https://feedback.voxtrics.io/",
+            "https://voxtrics.io/",
             id,
             listOf("platform" to "ANDROID", "appId" to "com.example.shop", "screen" to "checkout"),
         )
-        assertEquals("https://feedback.voxtrics.io/m/$id?platform=ANDROID&appId=com.example.shop&screen=checkout", url)
+        assertEquals("https://voxtrics.io/m/$id?platform=ANDROID&appId=com.example.shop&screen=checkout", url)
     }
 
     @Test
@@ -38,7 +38,7 @@ class SurveyUrlTest {
 
     @Test
     fun `the origin is scheme, host and port`() {
-        assertEquals("https://feedback.voxtrics.io", SurveyUrl.originOf("https://feedback.voxtrics.io/m/$id?x=1"))
+        assertEquals("https://voxtrics.io", SurveyUrl.originOf("https://voxtrics.io/m/$id?x=1"))
         assertEquals("http://localhost:3000", SurveyUrl.originOf("http://LOCALHOST:3000"))
     }
 

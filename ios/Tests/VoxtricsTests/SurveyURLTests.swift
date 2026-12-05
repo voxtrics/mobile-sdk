@@ -6,11 +6,11 @@ final class SurveyURLTests: XCTestCase {
 
     func testThePageIsTheBaseURLsMPathWithTheContractsQuery() {
         let url = SurveyURL.build(
-            baseURL: URL(string: "https://feedback.voxtrics.io/")!,
+            baseURL: URL(string: "https://voxtrics.io/")!,
             surveyId: id,
             query: [("platform", "IOS"), ("appId", "com.example.shop"), ("screen", "checkout")]
         )
-        XCTAssertEqual(url?.absoluteString, "https://feedback.voxtrics.io/m/\(id)?platform=IOS&appId=com.example.shop&screen=checkout")
+        XCTAssertEqual(url?.absoluteString, "https://voxtrics.io/m/\(id)?platform=IOS&appId=com.example.shop&screen=checkout")
     }
 
     func testBlankValuesAreLeftOutAndEveryValueIsEncoded() {
@@ -28,7 +28,7 @@ final class SurveyURLTests: XCTestCase {
         XCTAssertFalse(SurveyURL.isValidSurveyId("../admin"))
         XCTAssertFalse(SurveyURL.isValidSurveyId("abc?x=1"))
         XCTAssertFalse(SurveyURL.isValidSurveyId(""))
-        XCTAssertNil(SurveyURL.build(baseURL: URL(string: "https://feedback.voxtrics.io")!, surveyId: "../admin", query: []))
+        XCTAssertNil(SurveyURL.build(baseURL: URL(string: "https://voxtrics.io")!, surveyId: "../admin", query: []))
     }
 
     func testTheOriginIsSchemeHostAndPort() {
@@ -37,8 +37,8 @@ final class SurveyURLTests: XCTestCase {
             SurveyURL.Origin(scheme: "http", host: "localhost", port: 3000)
         )
         XCTAssertEqual(
-            SurveyURL.origin(of: URL(string: "https://feedback.voxtrics.io")!),
-            SurveyURL.Origin(scheme: "https", host: "feedback.voxtrics.io", port: 443)
+            SurveyURL.origin(of: URL(string: "https://voxtrics.io")!),
+            SurveyURL.Origin(scheme: "https", host: "voxtrics.io", port: 443)
         )
         XCTAssertNil(SurveyURL.origin(of: URL(string: "file:///tmp/page.html")!))
     }
