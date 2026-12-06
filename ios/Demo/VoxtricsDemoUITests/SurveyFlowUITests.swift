@@ -64,7 +64,7 @@ final class SurveyFlowUITests: XCTestCase {
         // Not openSurvey(): its wait for the sheet to settle can outlast the 2 s, and the sheet is gone under it -
         // which a CI runner is slow enough for. Nothing here drags the sheet.
         app.buttons["Show survey"].tap()
-        expectEvent("shown")
+        expectShown()
 
         expectEvent("app took its screens down")
         expectEvent("closed user")
@@ -72,14 +72,14 @@ final class SurveyFlowUITests: XCTestCase {
         // counted in the event log: the log is a lazy list, newest first, and the first "shown" scrolls out of it.
         XCTAssertTrue(survey.waitForNonExistence(timeout: 5), "The first survey stayed on screen")
         app.buttons["Show survey"].tap()
-        XCTAssertTrue(survey.buttons["9"].waitForExistence(timeout: 15), "The next survey never appeared")
+        XCTAssertTrue(survey.buttons["9"].waitForExistence(timeout: Self.sdkAnswersWithin), "The next survey never appeared")
     }
 
     func testASurveyThePageCannotShowReportsWhyAndShowsNothing() {
         launch(.notFound)
         app.buttons["Show survey"].tap()
 
-        expectEvent(startingWith: "error SURVEY_NOT_FOUND")
+        expectEvent(startingWith: "error SURVEY_NOT_FOUND", timeout: Self.sdkAnswersWithin)
         XCTAssertFalse(survey.exists)
     }
 
@@ -96,8 +96,7 @@ final class SurveyFlowUITests: XCTestCase {
         launch(.slow)
         app.buttons["Show survey"].tap()
 
-        expectEvent(startingWith: "shown", timeout: FakeSurveyPage.slowPageDelay + 10)
-        XCTAssertFalse(event(startingWith: "error").exists)
+        expectShown()
     }
 
     func testAPageThatNeverGetsReadyTimesOut() {
@@ -107,7 +106,7 @@ final class SurveyFlowUITests: XCTestCase {
         // The SDK gives a loaded page 10 s to be ready, so nothing comes before that. How long after it depends on how
         // fast the page loads: a cold simulator takes seconds to start WebKit, and the page itself has 20 s.
         XCTAssertFalse(event(startingWith: "error").waitForExistence(timeout: 8))
-        expectEvent(startingWith: "error TIMEOUT", timeout: 20)
+        expectEvent(startingWith: "error TIMEOUT", timeout: Self.sdkAnswersWithin)
         XCTAssertFalse(survey.exists)
     }
 
@@ -115,7 +114,9 @@ final class SurveyFlowUITests: XCTestCase {
         launch(.framed)
         openSurvey()
 
-        // The frame reports a score and closes the survey; only the page itself may.
+        // The frame reports a score and closes the survey as it loads; only the page itself may. Counted from the frame's
+        // content appearing (its own "9"), or a runner slow to load the frame would pass before the frame said anything.
+        XCTAssertTrue(survey.buttons.matching(identifier: "9").element(boundBy: 1).waitForExistence(timeout: 15), "The frame never loaded")
         XCTAssertFalse(event(startingWith: "submitted").waitForExistence(timeout: 3))
         XCTAssertFalse(event(startingWith: "closed").exists)
         XCTAssertTrue(survey.exists)
@@ -126,10 +127,11 @@ final class SurveyFlowUITests: XCTestCase {
 
         survey.buttons["Open link"].tap()
 
+        // Safari's first launch on a simulator - every run on a CI runner - is slow: 15 s on a busy Mac.
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 10), "The link did not open in Safari")
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 60), "The link did not open in Safari")
         app.activate()
-        XCTAssertTrue(survey.buttons["Submit"].waitForExistence(timeout: 5), "The survey was gone after the link")
+        XCTAssertTrue(survey.buttons["Submit"].waitForExistence(timeout: 15), "The survey was gone after the link")
     }
 
     private var survey: XCUIElement { app.webViews.firstMatch }
@@ -162,7 +164,7 @@ final class SurveyFlowUITests: XCTestCase {
 
     private func openSurvey() {
         app.buttons["Show survey"].tap()
-        expectEvent("shown")
+        expectShown()
         XCTAssertTrue(survey.buttons["9"].waitForExistence(timeout: 10), "The survey never appeared")
         waitForTheSheetToSettle()
     }
@@ -177,6 +179,18 @@ final class SurveyFlowUITests: XCTestCase {
             last = now
         }
         XCTFail("The sheet never settled")
+    }
+
+    // The SDK gives the page 20 s to load and then 10 s to get ready, so within 30 s of show() it has shown the survey or
+    // said why not - TIMEOUT at the latest. A runner's fresh simulator spends a good part of that starting WebKit, so a
+    // wait for the SDK's answer is as long as the SDK's own, and 5 s more for the demo's log.
+    private static let sdkAnswersWithin: TimeInterval = 20 + 10 + 5
+
+    // Stops at whichever the SDK reports first: an error fails the test at once, and says which.
+    private func expectShown(file: StaticString = #filePath, line: UInt = #line) {
+        let outcome = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@ OR label CONTAINS %@", "  shown", "  error")).firstMatch
+        XCTAssertTrue(outcome.waitForExistence(timeout: Self.sdkAnswersWithin), "No \"shown\" event", file: file, line: line)
+        XCTAssertTrue(outcome.label.hasSuffix("  shown"), "Not shown: \(outcome.label)", file: file, line: line)
     }
 
     // The demo logs every event as "HH:mm:ss  <event>"; the sheet may cover the log, which is fine for a query.
